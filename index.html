@@ -3,7 +3,35 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>德州扑克翻前全下计算器 · 精确几几开</title>
+  <title>德州扑克翻前全下计算器 · 精确胜率与几几开 (Hold'em Pre-Flop Equity Calculator)</title>
+  <meta name="description" content="免费在线德州扑克翻前全下胜率计算器，毫秒级精确穷举全部 1,712,304 种公共牌面，输入两副手牌（支持 AsKh、AA、AKs、AKo、黑桃A红桃K 及 52 张四色牌面点选）即刻计算精确几几开、胜率、平局率与制胜牌型分布，同时提供 Windows 独立 exe 版免费下载。" />
+  <meta name="keywords" content="德州扑克计算器,德州扑克翻前全下计算器,德扑胜率计算器,几几开计算器,德州扑克胜率,Texas Holdem Equity Calculator,Preflop All-in Calculator,AA vs KK,AKs vs QQ" />
+  <meta name="robots" content="index, follow" />
+  <link rel="canonical" href="https://planeboom.github.io/holdem-preflop-calc/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="德州扑克翻前全下计算器 · 精确几几开" />
+  <meta property="og:description" content="输入两副德州扑克起手牌，毫秒级精确穷举全部 1,712,304 种牌面，一键查看精确胜率、平局率与几几开。纯前端免费工具，附 Windows exe 桌面版。" />
+  <meta property="og:url" content="https://planeboom.github.io/holdem-preflop-calc/" />
+  <meta property="og:locale" content="zh_CN" />
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "德州扑克翻前全下计算器",
+    "alternateName": "Texas Hold'em Pre-Flop All-In Equity Calculator",
+    "url": "https://planeboom.github.io/holdem-preflop-calc/",
+    "applicationCategory": "GameApplication",
+    "operatingSystem": "Web, Windows",
+    "inLanguage": "zh-CN",
+    "isAccessibleForFree": true,
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "CNY"
+    },
+    "description": "精确穷举全部 1,712,304 种德州扑克公共牌面，输入两副起手牌即刻计算精确胜率、平局率、综合权益与几几开。"
+  }
+  </script>
   <style>
     :root {
       --bg: #0b1120;
@@ -635,6 +663,43 @@
       color: var(--text-muted);
     }
 
+    .seo-ref {
+      margin-top: 22px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 20px;
+      color: var(--text-sec);
+      font-size: 0.84rem;
+    }
+
+    .seo-ref h2 {
+      font-size: 0.96rem;
+      color: var(--text);
+      margin-bottom: 10px;
+      font-weight: 700;
+    }
+
+    .ref-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .ref-item {
+      background: var(--bg);
+      border: 1px solid rgba(51, 65, 85, 0.7);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .ref-item b { color: var(--text); font-family: Consolas, monospace; }
+    .ref-item span { color: var(--gold); font-weight: 700; font-size: 0.82rem; }
+
     /* Responsive Mobile Layout */
     @media (max-width: 780px) {
       .matchup-grid {
@@ -764,6 +829,19 @@
     <p class="footer-hint">
       支持直接点选牌面，或输入具体花色（AsKh、10s9s、A♠K♥、黑桃A红桃K）及牌型缩写（AA、AKs、AKo、QQ）后按回车计算 · 纯本地浏览器计算，完全免费无广告
     </p>
+
+    <section class="seo-ref" aria-label="常见德州扑克翻前全下几几开速查">
+      <h2>常见德州扑克翻前全下（All-In）几几开精确速查</h2>
+      <div class="ref-grid">
+        <div class="ref-item"><b>AA vs KK</b><span>81.9% : 18.1%（八二开）</span></div>
+        <div class="ref-item"><b>AKs vs QQ</b><span>46.0% : 54.0%（接近五五开）</span></div>
+        <div class="ref-item"><b>AKo vs QQ</b><span>43.2% : 56.8%（四六开）</span></div>
+        <div class="ref-item"><b>22 vs AKo</b><span>52.6% : 47.4%（经典五五跑马）</span></div>
+        <div class="ref-item"><b>JTs vs AKo</b><span>40.5% : 59.5%（四六开）</span></div>
+        <div class="ref-item"><b>AA vs 72o</b><span>88.2% : 11.8%（九一开）</span></div>
+      </div>
+      <p>本工具采用位运算查表法在本地精确遍历全部 1,712,304 种五张公共牌组合（非随机模拟），支持任意两副起手牌的精确胜率、平局分池率及制胜牌型统计。</p>
+    </section>
   </div>
 
   <script src="./poker-engine.js"></script>
