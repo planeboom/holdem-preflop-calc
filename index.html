@@ -1,0 +1,1174 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>德州扑克翻前全下计算器 · 精确几几开</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #151f32;
+      --surface-2: #1e293b;
+      --surface-hover: #293852;
+      --border: #334155;
+      --text: #f8fafc;
+      --text-sec: #94a3b8;
+      --text-muted: #64748b;
+      --green: #10b981;
+      --green-hover: #059669;
+      --p1: #38bdf8;
+      --p1-bg: rgba(56, 189, 248, 0.16);
+      --p2: #fb7185;
+      --p2-bg: rgba(251, 113, 133, 0.16);
+      --gold: #f59e0b;
+      --spade: #e2e8f0;
+      --heart: #f87171;
+      --diamond: #60a5fa;
+      --club: #4ade80;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+      background: radial-gradient(circle at top, #172540 0%, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 16px 36px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    .header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      font-size: 1.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 .spade-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--green), #0284c7);
+      font-size: 1.2rem;
+      color: #fff;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+    }
+
+    .title-group p {
+      color: var(--text-sec);
+      font-size: 0.88rem;
+      margin-top: 4px;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .exe-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: 9px;
+      background: rgba(16, 185, 129, 0.14);
+      border: 1px solid rgba(16, 185, 129, 0.45);
+      color: #6ee7b7;
+      text-decoration: none;
+      font-size: 0.85rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+    }
+
+    .exe-btn:hover {
+      background: rgba(16, 185, 129, 0.25);
+      transform: translateY(-1px);
+    }
+
+    /* Presets */
+    .presets-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .presets-label {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+
+    .preset-btn {
+      background: var(--surface);
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 11px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .preset-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+      border-color: #475569;
+    }
+
+    /* Players Grid */
+    .matchup-grid {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 14px;
+      align-items: stretch;
+      margin-bottom: 12px;
+    }
+
+    .player-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .player-card.active-p1 {
+      border-color: var(--p1);
+      box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-card.active-p2 {
+      border-color: var(--p2);
+      box-shadow: 0 0 0 1px rgba(251, 113, 133, 0.35), 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .player-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+
+    .player-title {
+      font-size: 0.96rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-p1 { background: var(--p1); }
+    .dot-p2 { background: var(--p2); }
+    .p1-text { color: var(--p1); }
+    .p2-text { color: var(--p2); }
+
+    .active-pill {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 600;
+      opacity: 0.55;
+      background: var(--surface-2);
+      color: var(--text-sec);
+    }
+
+    .player-card.active-p1 .active-pill {
+      opacity: 1;
+      background: var(--p1-bg);
+      color: var(--p1);
+    }
+
+    .player-card.active-p2 .active-pill {
+      opacity: 1;
+      background: var(--p2-bg);
+      color: var(--p2);
+    }
+
+    .player-body {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .slots {
+      display: flex;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .card-slot {
+      width: 60px;
+      height: 82px;
+      border-radius: 9px;
+      border: 1.5px dashed var(--border);
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+      position: relative;
+    }
+
+    .card-slot:hover { transform: translateY(-2px); }
+
+    .card-slot .plus {
+      font-size: 1.35rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .card-slot.filled {
+      background: #f8fafc;
+      border-style: solid;
+      border-width: 2px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .card-slot.filled.p1-slot { border-color: var(--p1); }
+    .card-slot.filled.p2-slot { border-color: var(--p2); }
+
+    .card-slot.filled .slot-rank {
+      position: absolute;
+      top: 4px;
+      left: 6px;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .card-slot.filled .slot-suit {
+      font-size: 1.75rem;
+      margin-top: 14px;
+      line-height: 1;
+    }
+
+    .card-slot.generic {
+      background: var(--surface-2);
+      border-style: solid;
+      border-width: 1.8px;
+    }
+
+    .card-slot.generic.p1-slot { border-color: var(--p1); }
+    .card-slot.generic.p2-slot { border-color: var(--p2); }
+
+    .card-slot.generic .g-rank {
+      font-family: Consolas, Menlo, monospace;
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--text);
+      line-height: 1.1;
+    }
+
+    .card-slot.generic .g-sub {
+      font-size: 0.72rem;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+
+    .suit-light-0 { color: #0f172a; }
+    .suit-light-1 { color: #dc2626; }
+    .suit-light-2 { color: #1d4ed8; }
+    .suit-light-3 { color: #15803d; }
+
+    .input-wrap {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .input-label {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--text-sec);
+      margin-bottom: 5px;
+    }
+
+    .hand-input {
+      width: 100%;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 11px;
+      font-family: Consolas, Menlo, monospace;
+      font-size: 1.08rem;
+      font-weight: 700;
+      outline: none;
+      transition: border-color 0.14s ease;
+    }
+
+    .hand-input:focus {
+      border-color: var(--green);
+    }
+
+    .hand-desc {
+      margin-top: 6px;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Center Action Controls */
+    .center-controls {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      gap: 8px;
+      width: 122px;
+    }
+
+    .calc-btn {
+      width: 100%;
+      padding: 12px 10px;
+      border-radius: 10px;
+      border: none;
+      background: linear-gradient(135deg, var(--green), var(--green-hover));
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.35);
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+
+    .calc-btn:hover { transform: translateY(-1px); }
+    .calc-btn:active { transform: translateY(0); }
+    .calc-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    .sub-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      width: 100%;
+    }
+
+    .mini-btn {
+      background: var(--surface);
+      color: var(--text-sec);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 4px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mini-btn:hover {
+      background: var(--surface-hover);
+      color: var(--text);
+    }
+
+    .allin-badge {
+      font-family: Consolas, monospace;
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.12em;
+    }
+
+    /* Error Bar */
+    .error-msg {
+      min-height: 22px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--p2);
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    /* Hero Result Panel */
+    .result-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 22px;
+      margin-bottom: 16px;
+    }
+
+    .result-placeholder {
+      text-align: center;
+      padding: 46px 12px;
+      color: var(--text-muted);
+      font-size: 0.98rem;
+    }
+
+    .result-top {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .side-stat.right { text-align: right; }
+
+    .side-hand {
+      font-size: 1rem;
+      font-weight: 700;
+      margin-bottom: 2px;
+    }
+
+    .side-eq {
+      font-family: Consolas, Menlo, monospace;
+      font-size: 1.9rem;
+      font-weight: 800;
+      line-height: 1.15;
+    }
+
+    .side-detail {
+      font-size: 0.8rem;
+      color: var(--text-sec);
+      margin-top: 3px;
+    }
+
+    .ratio-center {
+      text-align: center;
+      padding: 0 12px;
+    }
+
+    .ratio-big {
+      font-size: 2.05rem;
+      font-weight: 900;
+      color: var(--gold);
+      line-height: 1.15;
+      letter-spacing: 0.02em;
+    }
+
+    .ratio-tag {
+      display: inline-block;
+      margin-top: 6px;
+      padding: 3px 12px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.14);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      color: #fde68a;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+
+    /* Split Bar */
+    .equity-bar {
+      height: 30px;
+      border-radius: 9px;
+      overflow: hidden;
+      display: flex;
+      background: var(--bg);
+      margin-bottom: 14px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.4);
+    }
+
+    .bar-seg {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: Consolas, monospace;
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0b1120;
+      transition: width 0.25s ease;
+      overflow: hidden;
+      white-space: nowrap;
+    }
+
+    .bar-p1 { background: linear-gradient(90deg, #0ea5e9, var(--p1)); }
+    .bar-tie { background: var(--gold); }
+    .bar-p2 { background: linear-gradient(90deg, var(--p2), #e11d48); }
+
+    .cat-lines {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 0.8rem;
+      color: var(--text-sec);
+      padding-top: 4px;
+      border-top: 1px solid rgba(51, 65, 85, 0.6);
+    }
+
+    .cat-line strong { color: var(--text); font-weight: 600; }
+
+    .meta-line {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    /* 52-Card Interactive Deck */
+    .deck-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px 16px;
+    }
+
+    .deck-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .deck-header .deck-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-sec);
+    }
+
+    .deck-header .deck-target {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .deck-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .suit-row {
+      display: grid;
+      grid-template-columns: 28px repeat(13, 1fr);
+      gap: 5px;
+      align-items: center;
+    }
+
+    .suit-icon {
+      text-align: center;
+      font-size: 1.25rem;
+      font-weight: 700;
+      user-select: none;
+    }
+
+    .suit-dark-0 { color: var(--spade); }
+    .suit-dark-1 { color: var(--heart); }
+    .suit-dark-2 { color: var(--diamond); }
+    .suit-dark-3 { color: var(--club); }
+
+    .deck-card {
+      position: relative;
+      height: 40px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: Consolas, Menlo, monospace;
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      user-select: none;
+      transition: all 0.1s ease;
+    }
+
+    .deck-card:hover {
+      background: var(--surface-hover);
+      transform: translateY(-1px);
+    }
+
+    .deck-card.sel-p1 {
+      background: rgba(14, 116, 144, 0.55);
+      border: 2px solid var(--p1);
+      color: #fff !important;
+      padding-top: 7px;
+    }
+
+    .deck-card.sel-p2 {
+      background: rgba(159, 18, 57, 0.55);
+      border: 2px solid var(--p2);
+      color: #fff !important;
+      padding-top: 7px;
+    }
+
+    .deck-card .p-badge {
+      position: absolute;
+      top: 1px;
+      left: 3px;
+      font-size: 0.6rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    .deck-card.sel-p1 .p-badge { color: var(--p1); }
+    .deck-card.sel-p2 .p-badge { color: var(--p2); }
+
+    .footer-hint {
+      text-align: center;
+      margin-top: 14px;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 780px) {
+      .matchup-grid {
+        grid-template-columns: 1fr;
+      }
+      .center-controls {
+        width: 100%;
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+      .calc-btn { flex: 1; min-width: 140px; }
+      .sub-btns { width: 150px; }
+      .allin-badge { display: none; }
+      .result-top {
+        grid-template-columns: 1fr 1fr;
+      }
+      .ratio-center {
+        grid-column: 1 / -1;
+        order: -1;
+        padding-bottom: 6px;
+      }
+      .suit-row {
+        grid-template-columns: 20px repeat(13, minmax(0, 1fr));
+        gap: 3px;
+      }
+      .deck-card {
+        height: 36px;
+        font-size: 0.72rem;
+      }
+      .suit-icon { font-size: 1rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header class="header">
+      <div class="title-group">
+        <h1>
+          <span class="spade-badge">♠</span>
+          德州扑克翻前全下计算器
+        </h1>
+        <p>纯前端精确穷举全部 1,712,304 种公共牌面 · 毫秒级计算精确几几开</p>
+      </div>
+      <div class="header-actions">
+        <a class="exe-btn" href="./HoldemCalculator.exe" download="HoldemCalculator.exe">
+          ⬇ 下载 Windows 桌面版 (.exe)
+        </a>
+      </div>
+    </header>
+
+    <div class="presets-bar">
+      <span class="presets-label">经典对局：</span>
+      <button class="preset-btn" data-h1="AsAh" data-h2="KsKh">AA vs KK</button>
+      <button class="preset-btn" data-h1="AKs" data-h2="QQ">AKs vs QQ</button>
+      <button class="preset-btn" data-h1="AKo" data-h2="JJ">AKo vs JJ</button>
+      <button class="preset-btn" data-h1="22" data-h2="AKo">22 vs AKo</button>
+      <button class="preset-btn" data-h1="JTs" data-h2="AKo">JTs vs AKo</button>
+      <button class="preset-btn" data-h1="AA" data-h2="72o">AA vs 72o</button>
+    </div>
+
+    <div class="matchup-grid">
+      <!-- Player 1 -->
+      <section class="player-card active-p1" id="cardP1">
+        <div class="player-header">
+          <span class="player-title p1-text"><span class="dot dot-p1"></span>玩家 1 手牌</span>
+          <span class="active-pill" id="pillP1">正在选牌</span>
+        </div>
+        <div class="player-body">
+          <div class="slots">
+            <div class="card-slot p1-slot" id="p1Slot0"><span class="plus">+</span></div>
+            <div class="card-slot p1-slot" id="p1Slot1"><span class="plus">+</span></div>
+          </div>
+          <div class="input-wrap">
+            <label class="input-label" for="inputP1">输入手牌 (AsKh / AKs / QQ):</label>
+            <input class="hand-input" id="inputP1" type="text" placeholder="例如 AsAh" autocomplete="off" />
+            <div class="hand-desc" id="descP1">等待输入或选牌</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Center Actions -->
+      <div class="center-controls">
+        <button class="calc-btn" id="btnCalc">计算胜率</button>
+        <div class="sub-btns">
+          <button class="mini-btn" id="btnSwap">⇄ 互换</button>
+          <button class="mini-btn" id="btnClear">清空</button>
+        </div>
+        <div class="allin-badge">ALL-IN</div>
+      </div>
+
+      <!-- Player 2 -->
+      <section class="player-card" id="cardP2">
+        <div class="player-header">
+          <span class="player-title p2-text"><span class="dot dot-p2"></span>玩家 2 手牌</span>
+          <span class="active-pill" id="pillP2">点击切换</span>
+        </div>
+        <div class="player-body">
+          <div class="slots">
+            <div class="card-slot p2-slot" id="p2Slot0"><span class="plus">+</span></div>
+            <div class="card-slot p2-slot" id="p2Slot1"><span class="plus">+</span></div>
+          </div>
+          <div class="input-wrap">
+            <label class="input-label" for="inputP2">输入手牌 (KsKh / AKo / 72o):</label>
+            <input class="hand-input" id="inputP2" type="text" placeholder="例如 KsKh" autocomplete="off" />
+            <div class="hand-desc" id="descP2">等待输入或选牌</div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <div class="error-msg" id="errorMsg"></div>
+
+    <!-- Hero Result Panel -->
+    <section class="result-panel" id="resultPanel">
+      <div class="result-placeholder">请输入或点选两副手牌，立即查看精确胜率与几几开</div>
+    </section>
+
+    <!-- 52-Card Deck Picker -->
+    <section class="deck-panel">
+      <div class="deck-header">
+        <span class="deck-title">52 张四色扑克选牌区（点击选牌 / 再次点击取消）</span>
+        <span class="deck-target p1-text" id="deckTarget">当前正在为【玩家 1】选牌</span>
+      </div>
+      <div class="deck-grid" id="deckGrid"></div>
+    </section>
+
+    <p class="footer-hint">
+      支持直接点选牌面，或输入具体花色（AsKh、10s9s、A♠K♥、黑桃A红桃K）及牌型缩写（AA、AKs、AKo、QQ）后按回车计算 · 纯本地浏览器计算，完全免费无广告
+    </p>
+  </div>
+
+  <script src="./poker-engine.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const Engine = window.PokerEngine;
+      let worker = null;
+      try {
+        worker = new Worker('./poker-engine.js');
+      } catch (e) {
+        worker = null; // Fallback to main-thread Engine on file:// protocol
+      }
+
+      let activePlayer = 1;
+      let p1Cards = [];
+      let p2Cards = [];
+      let calcSerial = 0;
+
+      const cardP1 = document.getElementById('cardP1');
+      const cardP2 = document.getElementById('cardP2');
+      const pillP1 = document.getElementById('pillP1');
+      const pillP2 = document.getElementById('pillP2');
+      const inputP1 = document.getElementById('inputP1');
+      const inputP2 = document.getElementById('inputP2');
+      const descP1 = document.getElementById('descP1');
+      const descP2 = document.getElementById('descP2');
+      const p1Slots = [document.getElementById('p1Slot0'), document.getElementById('p1Slot1')];
+      const p2Slots = [document.getElementById('p2Slot0'), document.getElementById('p2Slot1')];
+      const btnCalc = document.getElementById('btnCalc');
+      const btnSwap = document.getElementById('btnSwap');
+      const btnClear = document.getElementById('btnClear');
+      const errorMsg = document.getElementById('errorMsg');
+      const resultPanel = document.getElementById('resultPanel');
+      const deckGrid = document.getElementById('deckGrid');
+      const deckTarget = document.getElementById('deckTarget');
+
+      const deckButtons = new Map();
+
+      function buildDeck() {
+        deckGrid.innerHTML = '';
+        for (let s = 0; s < 4; s++) {
+          const row = document.createElement('div');
+          row.className = 'suit-row';
+
+          const icon = document.createElement('div');
+          icon.className = `suit-icon suit-dark-${s}`;
+          icon.textContent = Engine.SUIT_SYMBOLS[s];
+          row.appendChild(icon);
+
+          for (let col = 0; col < 13; col++) {
+            const rank = 12 - col;
+            const card = Engine.makeCard(rank, s);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `deck-card suit-dark-${s}`;
+            btn.dataset.card = card;
+            btn.textContent = Engine.RANK_LABELS[rank] + Engine.SUIT_SYMBOLS[s];
+            btn.addEventListener('click', () => onDeckClick(card));
+            row.appendChild(btn);
+            deckButtons.set(card, btn);
+          }
+
+          deckGrid.appendChild(row);
+        }
+      }
+
+      function setActivePlayer(p) {
+        activePlayer = p;
+        cardP1.classList.toggle('active-p1', p === 1);
+        cardP2.classList.toggle('active-p2', p === 2);
+        pillP1.textContent = p === 1 ? '正在选牌' : '点击切换';
+        pillP2.textContent = p === 2 ? '正在选牌' : '点击切换';
+        deckTarget.textContent = p === 1 ? '当前正在为【玩家 1】选牌' : '当前正在为【玩家 2】选牌';
+        deckTarget.className = 'deck-target ' + (p === 1 ? 'p1-text' : 'p2-text');
+      }
+
+      function syncTextFromCards(p) {
+        const cards = p === 1 ? p1Cards : p2Cards;
+        const input = p === 1 ? inputP1 : inputP2;
+        if (cards.length === 0) {
+          input.value = '';
+        } else if (cards.length === 1) {
+          input.value = Engine.formatCardAscii(cards[0]);
+        } else {
+          const a = Math.max(cards[0], cards[1]);
+          const b = Math.min(cards[0], cards[1]);
+          input.value = Engine.formatCardAscii(a) + Engine.formatCardAscii(b);
+        }
+      }
+
+      function renderSlot(slotEl, playerNum, card, genericRank, genericSub) {
+        slotEl.className = `card-slot p${playerNum}-slot`;
+        if (card !== null && card !== undefined) {
+          const r = Engine.cardRank(card);
+          const s = Engine.cardSuit(card);
+          slotEl.classList.add('filled');
+          slotEl.innerHTML =
+            `<span class="slot-rank suit-light-${s}">${Engine.RANK_LABELS[r]}</span>` +
+            `<span class="slot-suit suit-light-${s}">${Engine.SUIT_SYMBOLS[s]}</span>`;
+        } else if (genericRank) {
+          slotEl.classList.add('generic');
+          const rTxt = genericRank === 'T' ? '10' : genericRank;
+          const colorClass = playerNum === 1 ? 'p1-text' : 'p2-text';
+          slotEl.innerHTML =
+            `<span class="g-rank">${rTxt}</span>` +
+            `<span class="g-sub ${colorClass}">${genericSub}</span>`;
+        } else {
+          slotEl.innerHTML = '<span class="plus">+</span>';
+        }
+      }
+
+      function refreshUI() {
+        updatePlayerDisplay(1, p1Cards, inputP1.value, p1Slots, descP1);
+        updatePlayerDisplay(2, p2Cards, inputP2.value, p2Slots, descP2);
+
+        const set1 = new Set(p1Cards);
+        const set2 = new Set(p2Cards);
+        for (const [card, btn] of deckButtons.entries()) {
+          const s = Engine.cardSuit(card);
+          const r = Engine.cardRank(card);
+          const baseText = Engine.RANK_LABELS[r] + Engine.SUIT_SYMBOLS[s];
+          btn.classList.remove('sel-p1', 'sel-p2');
+          if (set1.has(card)) {
+            btn.classList.add('sel-p1');
+            btn.innerHTML = `<span class="p-badge">P1</span>${baseText}`;
+          } else if (set2.has(card)) {
+            btn.classList.add('sel-p2');
+            btn.innerHTML = `<span class="p-badge">P2</span>${baseText}`;
+          } else {
+            btn.textContent = baseText;
+          }
+        }
+      }
+
+      function updatePlayerDisplay(playerNum, cards, rawText, slots, descEl) {
+        if (cards.length > 0) {
+          renderSlot(slots[0], playerNum, cards[0]);
+          renderSlot(slots[1], playerNum, cards.length > 1 ? cards[1] : null);
+          const ph = Engine.parseHand(rawText);
+          if (ph && !ph.error) {
+            descEl.textContent = `${ph.displayName} · ${ph.description}`;
+            descEl.style.color = '#94a3b8';
+          } else {
+            descEl.textContent = '已选 1 张牌，请再选 1 张';
+            descEl.style.color = '#f59e0b';
+          }
+        } else {
+          const ph = Engine.parseHand(rawText);
+          if (ph && !ph.error && !ph.isExactCards) {
+            const dn = ph.displayName;
+            const sub0 = dn.endsWith('s') ? '同花' : (dn.endsWith('o') ? '杂色' : '范围');
+            const sub1 = (dn.length === 2 && dn[0] === dn[1]) ? '对子' : (dn.endsWith('s') ? '同花' : '任意');
+            renderSlot(slots[0], playerNum, null, dn[0], sub0);
+            renderSlot(slots[1], playerNum, null, dn[1], sub1);
+            descEl.textContent = `${ph.displayName} · ${ph.description}`;
+            descEl.style.color = '#94a3b8';
+          } else {
+            renderSlot(slots[0], playerNum, null);
+            renderSlot(slots[1], playerNum, null);
+            descEl.textContent = rawText.trim() ? '输入中...' : '等待输入或选牌';
+            descEl.style.color = '#64748b';
+          }
+        }
+      }
+
+      function onTextInput(playerNum) {
+        const input = playerNum === 1 ? inputP1 : inputP2;
+        const ph = Engine.parseHand(input.value);
+        const nextCards = (ph && !ph.error && ph.isExactCards && ph.combos.length === 1)
+          ? [ph.combos[0][0], ph.combos[0][1]]
+          : [];
+        if (playerNum === 1) p1Cards = nextCards;
+        else p2Cards = nextCards;
+        refreshUI();
+      }
+
+      function onDeckClick(card) {
+        const idx1 = p1Cards.indexOf(card);
+        if (idx1 !== -1) {
+          p1Cards.splice(idx1, 1);
+          setActivePlayer(1);
+          syncTextFromCards(1);
+          refreshUI();
+          return;
+        }
+        const idx2 = p2Cards.indexOf(card);
+        if (idx2 !== -1) {
+          p2Cards.splice(idx2, 1);
+          setActivePlayer(2);
+          syncTextFromCards(2);
+          refreshUI();
+          return;
+        }
+
+        let target = activePlayer === 1 ? p1Cards : p2Cards;
+        let other = activePlayer === 1 ? p2Cards : p1Cards;
+
+        if (target.length >= 2) {
+          if (other.length < 2) {
+            setActivePlayer(activePlayer === 1 ? 2 : 1);
+            target = activePlayer === 1 ? p1Cards : p2Cards;
+            other = activePlayer === 1 ? p2Cards : p1Cards;
+          } else {
+            target.length = 0;
+          }
+        }
+
+        target.push(card);
+        syncTextFromCards(activePlayer);
+
+        if (target.length === 2 && other.length < 2) {
+          setActivePlayer(activePlayer === 1 ? 2 : 1);
+        }
+
+        refreshUI();
+
+        const ph1 = Engine.parseHand(inputP1.value);
+        const ph2 = Engine.parseHand(inputP2.value);
+        if (ph1 && !ph1.error && ph2 && !ph2.error) {
+          triggerCalculate();
+        }
+      }
+
+      function formatTopCategories(counts, totalBoards) {
+        const arr = [];
+        for (let i = 8; i >= 0; i--) {
+          if (counts[i] > 0) {
+            const pct = (counts[i] * 100) / totalBoards;
+            if (pct >= 0.1) arr.push({ name: Engine.CATEGORY_NAMES[i], pct });
+          }
+        }
+        arr.sort((a, b) => b.pct - a.pct);
+        if (!arr.length) return '—';
+        return arr.slice(0, 5).map(x => `${x.name} ${x.pct.toFixed(1)}%`).join(' · ');
+      }
+
+      function renderResult(res) {
+        if (!res) {
+          resultPanel.innerHTML = '<div class="result-placeholder">请输入或点选两副手牌，立即查看精确胜率与几几开</div>';
+          return;
+        }
+
+        const cat1 = formatTopCategories(res.win1ByCategory, res.totalBoards);
+        const cat2 = formatTopCategories(res.win2ByCategory, res.totalBoards);
+
+        const w1 = res.win1Pct;
+        const wt = res.tiePct;
+        const w2 = Math.max(0, 100 - w1 - wt);
+
+        resultPanel.innerHTML = `
+          <div class="result-top">
+            <div class="side-stat">
+              <div class="side-hand p1-text">手牌 1 · ${res.hand1.displayName}</div>
+              <div class="side-eq">${res.equity1Pct.toFixed(2)}%</div>
+              <div class="side-detail">纯胜 ${res.win1Pct.toFixed(2)}% &nbsp;|&nbsp; 平局 ${res.tiePct.toFixed(2)}%</div>
+            </div>
+            <div class="ratio-center">
+              <div class="ratio-big">${res.ratioText}</div>
+              <div class="ratio-tag">${res.colloquialText}</div>
+            </div>
+            <div class="side-stat right">
+              <div class="side-hand p2-text">${res.hand2.displayName} · 手牌 2</div>
+              <div class="side-eq">${res.equity2Pct.toFixed(2)}%</div>
+              <div class="side-detail">纯胜 ${res.win2Pct.toFixed(2)}% &nbsp;|&nbsp; 平局 ${res.tiePct.toFixed(2)}%</div>
+            </div>
+          </div>
+
+          <div class="equity-bar">
+            <div class="bar-seg bar-p1" style="width:${w1.toFixed(3)}%">${w1 >= 10 ? res.equity1Pct.toFixed(1) + '%' : ''}</div>
+            <div class="bar-seg bar-tie" style="width:${wt.toFixed(3)}%"></div>
+            <div class="bar-seg bar-p2" style="width:${w2.toFixed(3)}%">${w2 >= 10 ? res.equity2Pct.toFixed(1) + '%' : ''}</div>
+          </div>
+
+          <div class="cat-lines">
+            <div class="cat-line"><strong class="p1-text">手牌 1 制胜牌型：</strong>${cat1}</div>
+            <div class="cat-line"><strong class="p2-text">手牌 2 制胜牌型：</strong>${cat2}</div>
+          </div>
+
+          <div class="meta-line">
+            精确穷举 ${res.totalBoards.toLocaleString()} 种公共牌面（${res.validComboPairs} 组有效组合，花色同构归约 ${res.canonicalGroups} 组）· 耗时 ${res.elapsedMs} ms · 综合权益 = 纯胜率 + 平局率/2
+          </div>
+        `;
+      }
+
+      function triggerCalculate() {
+        errorMsg.textContent = '';
+        const raw1 = inputP1.value;
+        const raw2 = inputP2.value;
+
+        const ph1 = Engine.parseHand(raw1);
+        if (!ph1 || ph1.error) {
+          errorMsg.textContent = '手牌 1 错误：' + (ph1 ? ph1.error : '无效输入');
+          return;
+        }
+        const ph2 = Engine.parseHand(raw2);
+        if (!ph2 || ph2.error) {
+          errorMsg.textContent = '手牌 2 错误：' + (ph2 ? ph2.error : '无效输入');
+          return;
+        }
+
+        const serial = ++calcSerial;
+        btnCalc.disabled = true;
+        btnCalc.textContent = '计算中...';
+
+        const handleDone = (res) => {
+          if (serial !== calcSerial) return;
+          btnCalc.disabled = false;
+          btnCalc.textContent = '计算胜率';
+          if (res.error) {
+            errorMsg.textContent = res.error;
+            return;
+          }
+          renderResult(res);
+        };
+
+        if (worker) {
+          worker.onmessage = (e) => {
+            if (e.data.id === serial) handleDone(e.data.result);
+          };
+          worker.postMessage({ id: serial, hand1: raw1, hand2: raw2 });
+        } else {
+          setTimeout(() => {
+            const res = Engine.calculatePreflopExact(raw1, raw2);
+            handleDone(res);
+          }, 10);
+        }
+      }
+
+      function applyPreset(h1, h2) {
+        inputP1.value = h1;
+        inputP2.value = h2;
+        onTextInput(1);
+        onTextInput(2);
+        triggerCalculate();
+      }
+
+      // Wire events
+      cardP1.addEventListener('click', () => setActivePlayer(1));
+      cardP2.addEventListener('click', () => setActivePlayer(2));
+
+      p1Slots.forEach((el, idx) => el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActivePlayer(1);
+        if (idx < p1Cards.length) {
+          p1Cards.splice(idx, 1);
+          syncTextFromCards(1);
+          refreshUI();
+        }
+      }));
+
+      p2Slots.forEach((el, idx) => el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setActivePlayer(2);
+        if (idx < p2Cards.length) {
+          p2Cards.splice(idx, 1);
+          syncTextFromCards(2);
+          refreshUI();
+        }
+      }));
+
+      inputP1.addEventListener('focus', () => setActivePlayer(1));
+      inputP2.addEventListener('focus', () => setActivePlayer(2));
+      inputP1.addEventListener('input', () => onTextInput(1));
+      inputP2.addEventListener('input', () => onTextInput(2));
+
+      [inputP1, inputP2].forEach(el => {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            triggerCalculate();
+          }
+        });
+      });
+
+      btnCalc.addEventListener('click', triggerCalculate);
+
+      btnSwap.addEventListener('click', () => {
+        const t = inputP1.value;
+        inputP1.value = inputP2.value;
+        inputP2.value = t;
+        onTextInput(1);
+        onTextInput(2);
+        if (inputP1.value.trim() && inputP2.value.trim()) triggerCalculate();
+      });
+
+      btnClear.addEventListener('click', () => {
+        p1Cards = [];
+        p2Cards = [];
+        inputP1.value = '';
+        inputP2.value = '';
+        errorMsg.textContent = '';
+        setActivePlayer(1);
+        refreshUI();
+        renderResult(null);
+      });
+
+      document.querySelectorAll('.preset-btn').forEach(btn => {
+        btn.addEventListener('click', () => applyPreset(btn.dataset.h1, btn.dataset.h2));
+      });
+
+      buildDeck();
+      applyPreset('AsAh', 'KsKh');
+    })();
+  </script>
+</body>
+</html>
