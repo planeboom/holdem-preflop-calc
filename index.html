@@ -3,33 +3,66 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>德州扑克翻前全下计算器 · 精确胜率与几几开 (Hold'em Pre-Flop Equity Calculator)</title>
-  <meta name="description" content="免费在线德州扑克翻前全下胜率计算器，毫秒级精确穷举全部 1,712,304 种公共牌面，输入两副手牌（支持 AsKh、AA、AKs、AKo、黑桃A红桃K 及 52 张四色牌面点选）即刻计算精确几几开、胜率、平局率与制胜牌型分布，同时提供 Windows 独立 exe 版免费下载。" />
-  <meta name="keywords" content="德州扑克计算器,德州扑克翻前全下计算器,德扑胜率计算器,几几开计算器,德州扑克胜率,Texas Holdem Equity Calculator,Preflop All-in Calculator,AA vs KK,AKs vs QQ" />
+  <title>德州扑克全下计算器 - 翻前 All-In 精确胜率与几几开在线计算</title>
+  <meta name="description" content="免费在线德州扑克全下计算器，毫秒级精确穷举全部 1,712,304 种公共牌面，输入两副手牌（支持 AsKh、AA、AKs、AKo、黑桃A红桃K 及 52 张四色牌面点选）即刻计算精确胜率、平局分池率与几几开，并附 Windows 独立 exe 版免费下载。" />
+  <meta name="keywords" content="德州扑克全下计算器,德州扑克翻前全下计算器,德州扑克胜率计算器,德扑全下几几开,德州扑克计算器,Texas Holdem All-in Calculator,Holdem Equity Calculator" />
   <meta name="robots" content="index, follow" />
   <link rel="canonical" href="https://planeboom.github.io/holdem-preflop-calc/" />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="德州扑克翻前全下计算器 · 精确几几开" />
-  <meta property="og:description" content="输入两副德州扑克起手牌，毫秒级精确穷举全部 1,712,304 种牌面，一键查看精确胜率、平局率与几几开。纯前端免费工具，附 Windows exe 桌面版。" />
+  <meta property="og:title" content="德州扑克全下计算器 - 翻前 All-In 精确胜率与几几开" />
+  <meta property="og:description" content="免费在线德州扑克全下计算器，毫秒级精确穷举全部 1,712,304 种公共牌面，一键算出两副手牌精确几几开与制胜牌型分布，附 Windows exe 版。" />
   <meta property="og:url" content="https://planeboom.github.io/holdem-preflop-calc/" />
   <meta property="og:locale" content="zh_CN" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "德州扑克翻前全下计算器",
-    "alternateName": "Texas Hold'em Pre-Flop All-In Equity Calculator",
-    "url": "https://planeboom.github.io/holdem-preflop-calc/",
-    "applicationCategory": "GameApplication",
-    "operatingSystem": "Web, Windows",
-    "inLanguage": "zh-CN",
-    "isAccessibleForFree": true,
-    "offers": {
-      "@type": "Offer",
-      "price": "0",
-      "priceCurrency": "CNY"
-    },
-    "description": "精确穷举全部 1,712,304 种德州扑克公共牌面，输入两副起手牌即刻计算精确胜率、平局率、综合权益与几几开。"
+    "@graph": [
+      {
+        "@type": "WebApplication",
+        "name": "德州扑克全下计算器",
+        "alternateName": "德州扑克翻前全下计算器 / Texas Hold'em All-In Equity Calculator",
+        "url": "https://planeboom.github.io/holdem-preflop-calc/",
+        "applicationCategory": "GameApplication",
+        "operatingSystem": "Web, Windows",
+        "inLanguage": "zh-CN",
+        "isAccessibleForFree": true,
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "CNY"
+        },
+        "description": "免费在线德州扑克全下计算器，精确穷举全部 1,712,304 种德州扑克公共牌面，输入两副起手牌即刻计算精确胜率、平局率、综合权益与几几开。"
+      },
+      {
+        "@type": "FAQPage",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "德州扑克全下几几开是怎么计算的？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "德州扑克翻前全下后，剩余 48 张牌会发出 5 张公共牌，共有 C(48,5) = 1,712,304 种等可能牌面。几几开按照双方综合权益（纯胜率 + 平局率的一半）换算为十成比例，例如 AA 对 KK 约为 81.95% 对 18.05%，即 8.2 : 1.8 开（八二开）。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "本德州扑克全下计算器为什么比随机模拟更准？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "许多工具使用蒙特卡洛随机抽样，结果会有误差。本计算器采用位运算查表法在浏览器本地完整穷举全部 1,712,304 种牌面（并对牌型缩写做花色同构精确加权），数学上 100% 精确无误差。"
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "手牌输入支持哪些格式？",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "既可以直接点击 52 张四色扑克牌面选牌，也可以直接输入具体花色（如 AsKh、10s9s、A♠K♥、黑桃A红桃K）或通用牌型缩写（如 AA、AKs 表示同花、AKo 表示杂色非同花）。"
+            }
+          }
+        ]
+      }
+    ]
   }
   </script>
   <style>
@@ -700,6 +733,28 @@
     .ref-item b { color: var(--text); font-family: Consolas, monospace; }
     .ref-item span { color: var(--gold); font-weight: 700; font-size: 0.82rem; }
 
+    .faq-list {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid rgba(51, 65, 85, 0.65);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 12px;
+    }
+
+    .faq-item h3 {
+      font-size: 0.86rem;
+      color: var(--text);
+      margin-bottom: 4px;
+      font-weight: 700;
+    }
+
+    .faq-item p {
+      font-size: 0.8rem;
+      color: var(--text-sec);
+      line-height: 1.55;
+    }
+
     /* Responsive Mobile Layout */
     @media (max-width: 780px) {
       .matchup-grid {
@@ -739,9 +794,9 @@
       <div class="title-group">
         <h1>
           <span class="spade-badge">♠</span>
-          德州扑克翻前全下计算器
+          德州扑克全下计算器
         </h1>
-        <p>纯前端精确穷举全部 1,712,304 种公共牌面 · 毫秒级计算精确几几开</p>
+        <p>翻前 All-In 精确胜率与几几开在线计算 · 毫秒级穷举全部 1,712,304 种公共牌面</p>
       </div>
       <div class="header-actions">
         <a class="exe-btn" href="./HoldemCalculator.exe" download="HoldemCalculator.exe">
@@ -830,8 +885,8 @@
       支持直接点选牌面，或输入具体花色（AsKh、10s9s、A♠K♥、黑桃A红桃K）及牌型缩写（AA、AKs、AKo、QQ）后按回车计算 · 纯本地浏览器计算，完全免费无广告
     </p>
 
-    <section class="seo-ref" aria-label="常见德州扑克翻前全下几几开速查">
-      <h2>常见德州扑克翻前全下（All-In）几几开精确速查</h2>
+    <section class="seo-ref" aria-label="德州扑克全下几几开速查与常见问题">
+      <h2>德州扑克全下计算器 · 常见翻前 All-In 几几开精确速查</h2>
       <div class="ref-grid">
         <div class="ref-item"><b>AA vs KK</b><span>81.9% : 18.1%（八二开）</span></div>
         <div class="ref-item"><b>AKs vs QQ</b><span>46.0% : 54.0%（接近五五开）</span></div>
@@ -840,7 +895,21 @@
         <div class="ref-item"><b>JTs vs AKo</b><span>40.5% : 59.5%（四六开）</span></div>
         <div class="ref-item"><b>AA vs 72o</b><span>88.2% : 11.8%（九一开）</span></div>
       </div>
-      <p>本工具采用位运算查表法在本地精确遍历全部 1,712,304 种五张公共牌组合（非随机模拟），支持任意两副起手牌的精确胜率、平局分池率及制胜牌型统计。</p>
+
+      <div class="faq-list">
+        <div class="faq-item">
+          <h3>德州扑克全下几几开怎么算？</h3>
+          <p>翻前全下后，剩余 48 张牌共有 1,712,304 种五张公共牌组合。几几开按双方综合权益（纯胜率 + 平局分池率的一半）折算为十成比例展示，例如 81.95% 对 18.05% 即为经典的八二开。</p>
+        </div>
+        <div class="faq-item">
+          <h3>为什么穷举比随机模拟更准确？</h3>
+          <p>本德州扑克全下计算器使用位运算查表法在本地浏览器完整遍历全部 1,712,304 种牌面，并对 AA、AKs、AKo 等牌型缩写进行花色同构精确加权，结果 100% 精确且无抽样波动。</p>
+        </div>
+        <div class="faq-item">
+          <h3>支持哪些手牌输入方式？</h3>
+          <p>可直接点击上方 52 张四色扑克牌选牌，也可手动输入具体花色（如 AsKh、10s9s、A♠K♥、黑桃A红桃K）或牌型缩写（如 AA、AKs 同花、AKo 杂色），按回车即秒出结果。</p>
+        </div>
+      </div>
     </section>
   </div>
 

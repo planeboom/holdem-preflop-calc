@@ -1,6 +1,8 @@
-# ♠ 德州扑克翻前全下计算器 (Texas Hold'em Pre-Flop All-In Calculator)
+> 🚀 **免费在线使用**：👉 **[德州扑克全下计算器（点击直接打开网页版）](https://planeboom.github.io/holdem-preflop-calc/)**
 
-支持 **在线免费网页版（GitHub Pages）** 与 **Windows 独立桌面版（`HoldemCalculator.exe`）** 的德州扑克翻前全下胜率计算器。
+# ♠ 德州扑克全下计算器 (Texas Hold'em Pre-Flop All-In Calculator)
+
+支持 **在线免费网页版（[planeboom.github.io/holdem-preflop-calc](https://planeboom.github.io/holdem-preflop-calc/)）** 与 **Windows 独立桌面版（`HoldemCalculator.exe`）** 的德州扑克翻前全下胜率计算器。
 
 ## ✨ 核心特性
 
